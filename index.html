@@ -1,0 +1,463 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+body{font-family:var(--font-sans)}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:.8rem 0}
+.top label{font-size:12px;color:var(--color-text-secondary)}
+.top select,.top input[type=date]{padding:5px 8px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:12px;cursor:pointer}
+.btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:12px;cursor:pointer;margin-left:auto}
+.btn:hover{background:var(--color-background-secondary)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px;margin-bottom:1rem}
+.mc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:9px 11px}
+.mc-l{font-size:10px;color:var(--color-text-tertiary);margin-bottom:2px;line-height:1.3}
+.mc-v{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.mc-s{font-size:10px;color:var(--color-text-tertiary);margin-top:1px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+.cc{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px}
+.ct{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;font-size:10px;color:var(--color-text-secondary)}
+.leg span{display:flex;align-items:center;gap:3px}
+.ld{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.full{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px;margin-bottom:11px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px}
+.tab{padding:3px 9px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);font-size:11px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary)}
+.tab.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.rk{display:flex;align-items:center;gap:8px;padding:6px 9px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);margin-bottom:5px}
+.rk-num{font-size:11px;font-weight:500;color:var(--color-text-tertiary);width:14px;text-align:center}
+.rk-name{font-size:12px;font-weight:500;color:var(--color-text-primary);flex:1}
+.rk-bw{width:100px;height:5px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden}
+.rk-b{height:100%;border-radius:3px}
+.rk-v{font-size:11px;color:var(--color-text-secondary);min-width:28px;text-align:right}
+.rk-p{font-size:10px;color:var(--color-text-tertiary);min-width:30px;text-align:right}
+.date-range-info{font-size:11px;color:var(--color-text-tertiary);margin-left:4px}
+@media(max-width:520px){.r2{grid-template-columns:1fr}}
+</style>
+
+<h2 class="sr-only">Dashboard completo de lead generation con filtros de fecha exactos</h2>
+
+<div class="top">
+  <label>Vendedor:</label>
+  <select id="selV" onchange="render()">
+    <option value="all">Todos</option>
+    <option value="0">Santiago</option>
+    <option value="1">Rodrigo</option>
+    <option value="2">Nahuel</option>
+    <option value="3">Juanse</option>
+    <option value="4">Pedro</option>
+    <option value="5">Ramiro</option>
+  </select>
+  <label>Desde:</label>
+  <input type="date" id="dFrom" onchange="render()">
+  <label>Hasta:</label>
+  <input type="date" id="dTo" onchange="render()">
+  <span class="date-range-info" id="rangeInfo"></span>
+  <button class="btn" onclick="resetDates()"><i class="ti ti-refresh" aria-hidden="true"></i> Todo</button>
+  <button class="btn" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i> CSV</button>
+</div>
+
+<div class="cards" id="cards"></div>
+
+<div class="r2">
+  <div class="cc">
+    <div class="ct">Distribución por vendedor — <span id="pieMetricLabel">Leads</span></div>
+    <div style="margin-bottom:7px">
+      <select id="selM" onchange="render()" style="font-size:11px;padding:3px 7px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer">
+        <option value="leads">Leads generados</option>
+        <option value="cx_env">Cx enviadas</option>
+        <option value="cx_ac">Cx aceptadas</option>
+        <option value="li_env">Msg LI enviados</option>
+        <option value="li_resp">Msg LI respondidos</option>
+        <option value="sn_env">InMail enviados</option>
+        <option value="sn_resp">InMail respondidos</option>
+        <option value="reu">Reuniones</option>
+      </select>
+    </div>
+    <div class="leg" id="pieLeg"></div>
+    <div style="position:relative;height:190px"><canvas id="pie" role="img" aria-label="Torta de distribución por vendedor"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="ct">Embudo de conversión</div>
+    <div style="position:relative;height:230px"><canvas id="funnel" role="img" aria-label="Embudo de actividades de venta"></canvas></div>
+  </div>
+</div>
+
+<div class="full">
+  <div class="ct">Evolución semanal</div>
+  <div class="tabs" id="lineTabs"></div>
+  <div style="position:relative;height:195px"><canvas id="line" role="img" aria-label="Evolución semanal de métricas seleccionadas"></canvas></div>
+</div>
+
+<div class="r2">
+  <div class="cc">
+    <div class="ct" style="display:flex;align-items:center;gap:8px">
+      Ranking
+      <select id="selRk" onchange="renderRanking()" style="font-size:11px;padding:2px 6px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer">
+        <option value="leads">Leads</option>
+        <option value="reu">Reuniones</option>
+        <option value="cx_ac">Cx aceptadas</option>
+        <option value="li_resp">Msg LI resp</option>
+        <option value="cx_env">Cx enviadas</option>
+      </select>
+    </div>
+    <div style="margin-top:8px" id="ranking"></div>
+  </div>
+  <div class="cc">
+    <div class="ct">Tasas de conversión por vendedor</div>
+    <div style="position:relative;height:200px"><canvas id="rates" role="img" aria-label="Tasas de conversión comparadas por vendedor"></canvas></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const VNAMES=['Santiago','Rodrigo','Nahuel','Juanse','Pedro','Ramiro'];
+const COLS=['#3266ad','#1d9e75','#d85a30','#ba7517','#993556','#534ab7'];
+const KEYS=['cx_env','cx_ac','li_env','li_resp','sn_env','sn_resp','reu','leads'];
+const ML={cx_env:'Cx env',cx_ac:'Cx acept',li_env:'Msg LI env',li_resp:'Msg LI resp',sn_env:'InMail env',sn_resp:'InMail resp',reu:'Reuniones',leads:'Leads'};
+const ML2={cx_env:'Cx enviadas',cx_ac:'Cx aceptadas',li_env:'Msg LI enviados',li_resp:'Msg LI respondidos',sn_env:'InMail enviados',sn_resp:'InMail respondidos',reu:'Reuniones organizadas',leads:'Leads generados'};
+
+const parseDate=f=>{const[m,d,y]=f.split('/').map(Number);return new Date(y,m-1,d)};
+const toISO=f=>{const d=parseDate(f);return d.toISOString().slice(0,10)};
+const fmtISO=iso=>{const[y,m,d]=iso.split('-');return`${m}/${d}/${y}`};
+function pct(a,b){return b>0?Math.round(a/b*100):0}
+
+const RAW=[
+  {n:'Santiago',s:[
+    {f:'10/13/2025',cx_env:200,cx_ac:69,li_env:80,li_resp:34,sn_env:0,sn_resp:0,reu:9,leads:3},
+    {f:'10/20/2025',cx_env:137,cx_ac:56,li_env:48,li_resp:17,sn_env:0,sn_resp:0,reu:6,leads:3},
+    {f:'10/27/2025',cx_env:164,cx_ac:71,li_env:41,li_resp:11,sn_env:0,sn_resp:0,reu:3,leads:2},
+    {f:'11/3/2025',cx_env:140,cx_ac:97,li_env:116,li_resp:24,sn_env:51,sn_resp:2,reu:9,leads:1},
+    {f:'11/10/2025',cx_env:200,cx_ac:74,li_env:105,li_resp:22,sn_env:13,sn_resp:1,reu:4,leads:1},
+    {f:'11/17/2025',cx_env:200,cx_ac:100,li_env:251,li_resp:32,sn_env:2,sn_resp:0,reu:8,leads:6},
+    {f:'11/24/2025',cx_env:200,cx_ac:88,li_env:142,li_resp:11,sn_env:0,sn_resp:0,reu:5,leads:2},
+    {f:'12/1/2025',cx_env:200,cx_ac:95,li_env:173,li_resp:24,sn_env:31,sn_resp:0,reu:3,leads:2},
+    {f:'12/8/2025',cx_env:200,cx_ac:97,li_env:223,li_resp:37,sn_env:28,sn_resp:0,reu:4,leads:0},
+    {f:'12/15/2025',cx_env:200,cx_ac:93,li_env:161,li_resp:27,sn_env:4,sn_resp:1,reu:3,leads:3},
+    {f:'12/22/2025',cx_env:200,cx_ac:76,li_env:168,li_resp:16,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'12/29/2025',cx_env:200,cx_ac:70,li_env:117,li_resp:10,sn_env:6,sn_resp:0,reu:2,leads:1},
+    {f:'1/5/2026',cx_env:200,cx_ac:109,li_env:150,li_resp:25,sn_env:32,sn_resp:0,reu:5,leads:3},
+    {f:'1/12/2026',cx_env:200,cx_ac:83,li_env:126,li_resp:20,sn_env:0,sn_resp:0,reu:5,leads:4},
+    {f:'1/19/2026',cx_env:200,cx_ac:106,li_env:138,li_resp:27,sn_env:8,sn_resp:0,reu:1,leads:0},
+    {f:'1/26/2026',cx_env:200,cx_ac:88,li_env:117,li_resp:11,sn_env:13,sn_resp:1,reu:0,leads:0},
+    {f:'2/2/2026',cx_env:200,cx_ac:111,li_env:126,li_resp:27,sn_env:10,sn_resp:4,reu:4,leads:1},
+    {f:'2/9/2026',cx_env:200,cx_ac:93,li_env:0,li_resp:0,sn_env:0,sn_resp:0,reu:0,leads:2},
+    {f:'2/16/2026',cx_env:200,cx_ac:100,li_env:180,li_resp:32,sn_env:27,sn_resp:3,reu:4,leads:1},
+    {f:'2/23/2026',cx_env:200,cx_ac:111,li_env:106,li_resp:29,sn_env:16,sn_resp:1,reu:4,leads:2},
+    {f:'3/2/2026',cx_env:200,cx_ac:81,li_env:150,li_resp:27,sn_env:4,sn_resp:2,reu:1,leads:1},
+    {f:'3/9/2026',cx_env:200,cx_ac:121,li_env:156,li_resp:32,sn_env:5,sn_resp:0,reu:3,leads:4},
+    {f:'3/16/2026',cx_env:200,cx_ac:79,li_env:135,li_resp:23,sn_env:17,sn_resp:1,reu:6,leads:2},
+    {f:'3/23/2026',cx_env:200,cx_ac:108,li_env:125,li_resp:53,sn_env:9,sn_resp:1,reu:2,leads:2},
+    {f:'3/30/2026',cx_env:200,cx_ac:111,li_env:180,li_resp:58,sn_env:17,sn_resp:0,reu:2,leads:2},
+    {f:'4/6/2026',cx_env:148,cx_ac:69,li_env:497,li_resp:85,sn_env:6,sn_resp:0,reu:3,leads:2},
+    {f:'4/13/2026',cx_env:200,cx_ac:106,li_env:222,li_resp:75,sn_env:6,sn_resp:0,reu:14,leads:8},
+    {f:'4/20/2026',cx_env:200,cx_ac:122,li_env:51,li_resp:19,sn_env:7,sn_resp:2,reu:2,leads:0},
+    {f:'4/27/2026',cx_env:128,cx_ac:70,li_env:147,li_resp:29,sn_env:13,sn_resp:1,reu:4,leads:2},
+    {f:'5/4/2026',cx_env:200,cx_ac:104,li_env:195,li_resp:19,sn_env:13,sn_resp:1,reu:6,leads:2},
+    {f:'5/11/2026',cx_env:200,cx_ac:82,li_env:170,li_resp:11,sn_env:3,sn_resp:0,reu:2,leads:3},
+    {f:'5/18/2026',cx_env:200,cx_ac:116,li_env:157,li_resp:22,sn_env:93,sn_resp:8,reu:2,leads:0},
+    {f:'5/25/2026',cx_env:200,cx_ac:80,li_env:106,li_resp:44,sn_env:14,sn_resp:12,reu:0,leads:0},
+    {f:'6/1/2026',cx_env:200,cx_ac:82,li_env:106,li_resp:17,sn_env:3,sn_resp:0,reu:3,leads:0},
+  ]},
+  {n:'Rodrigo',s:[
+    {f:'10/13/2025',cx_env:186,cx_ac:56,li_env:72,li_resp:27,sn_env:40,sn_resp:8,reu:1,leads:3},
+    {f:'10/20/2025',cx_env:149,cx_ac:42,li_env:42,li_resp:19,sn_env:10,sn_resp:1,reu:2,leads:2},
+    {f:'10/27/2025',cx_env:150,cx_ac:46,li_env:46,li_resp:4,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'11/3/2025',cx_env:200,cx_ac:109,li_env:120,li_resp:7,sn_env:12,sn_resp:0,reu:0,leads:0},
+    {f:'11/10/2025',cx_env:40,cx_ac:23,li_env:4,li_resp:4,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'11/17/2025',cx_env:60,cx_ac:31,li_env:20,li_resp:3,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'11/24/2025',cx_env:150,cx_ac:70,li_env:12,li_resp:2,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'12/1/2025',cx_env:90,cx_ac:15,li_env:25,li_resp:1,sn_env:10,sn_resp:0,reu:0,leads:0},
+    {f:'12/8/2025',cx_env:400,cx_ac:90,li_env:50,li_resp:7,sn_env:12,sn_resp:0,reu:0,leads:0},
+    {f:'12/15/2025',cx_env:400,cx_ac:210,li_env:120,li_resp:9,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'12/22/2025',cx_env:400,cx_ac:70,li_env:90,li_resp:6,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'12/29/2025',cx_env:200,cx_ac:90,li_env:20,li_resp:3,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'1/5/2026',cx_env:200,cx_ac:50,li_env:45,li_resp:9,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'1/12/2026',cx_env:200,cx_ac:60,li_env:25,li_resp:6,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'1/19/2026',cx_env:400,cx_ac:110,li_env:110,li_resp:8,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'1/26/2026',cx_env:400,cx_ac:140,li_env:220,li_resp:14,sn_env:0,sn_resp:0,reu:3,leads:1},
+    {f:'2/2/2026',cx_env:400,cx_ac:106,li_env:120,li_resp:4,sn_env:0,sn_resp:0,reu:1,leads:2},
+    {f:'2/9/2026',cx_env:300,cx_ac:120,li_env:120,li_resp:12,sn_env:0,sn_resp:0,reu:2,leads:2},
+    {f:'2/16/2026',cx_env:200,cx_ac:60,li_env:110,li_resp:9,sn_env:0,sn_resp:0,reu:2,leads:0},
+    {f:'2/23/2026',cx_env:200,cx_ac:80,li_env:107,li_resp:13,sn_env:0,sn_resp:0,reu:1,leads:2},
+    {f:'3/2/2026',cx_env:200,cx_ac:77,li_env:98,li_resp:0,sn_env:0,sn_resp:0,reu:0,leads:1},
+    {f:'3/9/2026',cx_env:200,cx_ac:80,li_env:55,li_resp:10,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'3/16/2026',cx_env:200,cx_ac:73,li_env:120,li_resp:5,sn_env:0,sn_resp:0,reu:2,leads:1},
+    {f:'3/23/2026',cx_env:200,cx_ac:60,li_env:214,li_resp:19,sn_env:125,sn_resp:10,reu:1,leads:1},
+    {f:'3/30/2026',cx_env:200,cx_ac:109,li_env:225,li_resp:19,sn_env:5,sn_resp:0,reu:0,leads:0},
+    {f:'4/6/2026',cx_env:200,cx_ac:89,li_env:300,li_resp:30,sn_env:10,sn_resp:1,reu:1,leads:0},
+    {f:'4/13/2026',cx_env:200,cx_ac:70,li_env:400,li_resp:29,sn_env:50,sn_resp:7,reu:0,leads:1},
+    {f:'4/20/2026',cx_env:200,cx_ac:81,li_env:112,li_resp:11,sn_env:0,sn_resp:0,reu:5,leads:0},
+    {f:'4/27/2026',cx_env:200,cx_ac:118,li_env:123,li_resp:11,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'5/4/2026',cx_env:200,cx_ac:79,li_env:123,li_resp:15,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'5/11/2026',cx_env:200,cx_ac:68,li_env:110,li_resp:6,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'5/18/2026',cx_env:200,cx_ac:59,li_env:100,li_resp:10,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'5/25/2026',cx_env:200,cx_ac:89,li_env:130,li_resp:13,sn_env:0,sn_resp:0,reu:0,leads:1},
+    {f:'6/1/2026',cx_env:200,cx_ac:70,li_env:110,li_resp:8,sn_env:50,sn_resp:6,reu:0,leads:4},
+  ]},
+  {n:'Nahuel',s:[
+    {f:'10/13/2025',cx_env:76,cx_ac:16,li_env:16,li_resp:6,sn_env:10,sn_resp:1,reu:2,leads:0},
+    {f:'10/20/2025',cx_env:132,cx_ac:43,li_env:43,li_resp:9,sn_env:2,sn_resp:0,reu:3,leads:0},
+    {f:'10/27/2025',cx_env:67,cx_ac:46,li_env:46,li_resp:8,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'11/3/2025',cx_env:200,cx_ac:49,li_env:78,li_resp:12,sn_env:91,sn_resp:15,reu:1,leads:1},
+    {f:'11/10/2025',cx_env:200,cx_ac:53,li_env:57,li_resp:10,sn_env:4,sn_resp:0,reu:0,leads:1},
+    {f:'11/17/2025',cx_env:200,cx_ac:53,li_env:72,li_resp:7,sn_env:1,sn_resp:0,reu:0,leads:0},
+    {f:'11/24/2025',cx_env:121,cx_ac:32,li_env:45,li_resp:9,sn_env:0,sn_resp:0,reu:0,leads:1},
+    {f:'12/1/2025',cx_env:200,cx_ac:49,li_env:58,li_resp:4,sn_env:67,sn_resp:1,reu:0,leads:0},
+    {f:'12/8/2025',cx_env:89,cx_ac:36,li_env:52,li_resp:5,sn_env:34,sn_resp:0,reu:0,leads:1},
+    {f:'12/15/2025',cx_env:83,cx_ac:42,li_env:53,li_resp:8,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'12/22/2025',cx_env:173,cx_ac:55,li_env:48,li_resp:8,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'12/29/2025',cx_env:70,cx_ac:16,li_env:17,li_resp:6,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'1/5/2026',cx_env:94,cx_ac:36,li_env:38,li_resp:6,sn_env:10,sn_resp:0,reu:1,leads:0},
+    {f:'1/12/2026',cx_env:200,cx_ac:90,li_env:92,li_resp:14,sn_env:55,sn_resp:3,reu:0,leads:0},
+    {f:'1/19/2026',cx_env:200,cx_ac:90,li_env:102,li_resp:14,sn_env:0,sn_resp:0,reu:2,leads:0},
+    {f:'1/26/2026',cx_env:200,cx_ac:108,li_env:118,li_resp:17,sn_env:0,sn_resp:0,reu:2,leads:0},
+    {f:'2/2/2026',cx_env:200,cx_ac:78,li_env:78,li_resp:11,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'2/9/2026',cx_env:200,cx_ac:108,li_env:118,li_resp:17,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'2/16/2026',cx_env:200,cx_ac:78,li_env:93,li_resp:14,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'2/23/2026',cx_env:200,cx_ac:92,li_env:60,li_resp:8,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'3/2/2026',cx_env:200,cx_ac:144,li_env:96,li_resp:21,sn_env:105,sn_resp:0,reu:1,leads:0},
+    {f:'3/9/2026',cx_env:200,cx_ac:99,li_env:98,li_resp:11,sn_env:0,sn_resp:0,reu:0,leads:1},
+    {f:'3/16/2026',cx_env:200,cx_ac:84,li_env:136,li_resp:17,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'3/23/2026',cx_env:200,cx_ac:82,li_env:86,li_resp:8,sn_env:0,sn_resp:0,reu:2,leads:1},
+    {f:'3/30/2026',cx_env:200,cx_ac:96,li_env:97,li_resp:15,sn_env:0,sn_resp:0,reu:1,leads:2},
+    {f:'4/6/2026',cx_env:200,cx_ac:78,li_env:81,li_resp:14,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'4/13/2026',cx_env:200,cx_ac:110,li_env:113,li_resp:24,sn_env:50,sn_resp:1,reu:0,leads:1},
+    {f:'4/20/2026',cx_env:200,cx_ac:93,li_env:98,li_resp:15,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'4/27/2026',cx_env:200,cx_ac:118,li_env:123,li_resp:11,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'5/4/2026',cx_env:200,cx_ac:105,li_env:113,li_resp:14,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'5/11/2026',cx_env:200,cx_ac:101,li_env:107,li_resp:16,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'5/18/2026',cx_env:200,cx_ac:75,li_env:104,li_resp:13,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'5/25/2026',cx_env:200,cx_ac:97,li_env:123,li_resp:13,sn_env:73,sn_resp:6,reu:0,leads:0},
+  ]},
+  {n:'Juanse',s:[
+    {f:'10/13/2025',cx_env:20,cx_ac:1,li_env:1,li_resp:0,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'10/20/2025',cx_env:30,cx_ac:3,li_env:1,li_resp:1,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'10/27/2025',cx_env:50,cx_ac:5,li_env:0,li_resp:0,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'11/3/2025',cx_env:200,cx_ac:54,li_env:20,li_resp:1,sn_env:3,sn_resp:0,reu:0,leads:0},
+    {f:'11/10/2025',cx_env:300,cx_ac:80,li_env:75,li_resp:15,sn_env:0,sn_resp:0,reu:2,leads:1},
+    {f:'11/17/2025',cx_env:250,cx_ac:115,li_env:98,li_resp:12,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'11/24/2025',cx_env:180,cx_ac:60,li_env:48,li_resp:10,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'12/1/2025',cx_env:400,cx_ac:153,li_env:72,li_resp:12,sn_env:0,sn_resp:0,reu:3,leads:1},
+    {f:'12/8/2025',cx_env:200,cx_ac:83,li_env:70,li_resp:5,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'12/15/2025',cx_env:150,cx_ac:46,li_env:28,li_resp:1,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'12/22/2025',cx_env:170,cx_ac:51,li_env:30,li_resp:0,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'12/29/2025',cx_env:100,cx_ac:49,li_env:49,li_resp:2,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'1/5/2026',cx_env:200,cx_ac:96,li_env:66,li_resp:6,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'1/12/2026',cx_env:200,cx_ac:104,li_env:43,li_resp:3,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'1/19/2026',cx_env:200,cx_ac:98,li_env:12,li_resp:0,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'1/26/2026',cx_env:120,cx_ac:45,li_env:18,li_resp:0,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'2/2/2026',cx_env:140,cx_ac:54,li_env:27,li_resp:1,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'2/9/2026',cx_env:200,cx_ac:0,li_env:0,li_resp:1,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'4/6/2026',cx_env:200,cx_ac:40,li_env:200,li_resp:10,sn_env:0,sn_resp:0,reu:2,leads:1},
+    {f:'4/13/2026',cx_env:200,cx_ac:47,li_env:50,li_resp:6,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'4/20/2026',cx_env:150,cx_ac:40,li_env:35,li_resp:3,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'4/27/2026',cx_env:200,cx_ac:45,li_env:50,li_resp:6,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'5/4/2026',cx_env:200,cx_ac:42,li_env:45,li_resp:4,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'5/11/2026',cx_env:200,cx_ac:48,li_env:70,li_resp:7,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'5/18/2026',cx_env:170,cx_ac:35,li_env:230,li_resp:24,sn_env:0,sn_resp:0,reu:0,leads:0},
+  ]},
+  {n:'Pedro',s:[
+    {f:'3/5/2026',cx_env:0,cx_ac:39,li_env:0,li_resp:0,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'3/9/2026',cx_env:200,cx_ac:76,li_env:75,li_resp:12,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'3/16/2026',cx_env:200,cx_ac:62,li_env:52,li_resp:9,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'3/23/2026',cx_env:200,cx_ac:56,li_env:55,li_resp:4,sn_env:36,sn_resp:0,reu:0,leads:0},
+    {f:'3/30/2026',cx_env:150,cx_ac:43,li_env:39,li_resp:3,sn_env:26,sn_resp:4,reu:0,leads:0},
+    {f:'4/6/2026',cx_env:150,cx_ac:41,li_env:40,li_resp:5,sn_env:42,sn_resp:7,reu:0,leads:0},
+    {f:'4/13/2026',cx_env:200,cx_ac:59,li_env:51,li_resp:5,sn_env:4,sn_resp:0,reu:0,leads:0},
+    {f:'4/20/2026',cx_env:150,cx_ac:57,li_env:38,li_resp:2,sn_env:24,sn_resp:0,reu:0,leads:0},
+    {f:'4/27/2026',cx_env:250,cx_ac:47,li_env:47,li_resp:4,sn_env:17,sn_resp:0,reu:0,leads:0},
+    {f:'5/4/2026',cx_env:200,cx_ac:78,li_env:56,li_resp:11,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'5/11/2026',cx_env:170,cx_ac:50,li_env:35,li_resp:3,sn_env:37,sn_resp:1,reu:1,leads:1},
+    {f:'5/25/2026',cx_env:180,cx_ac:68,li_env:79,li_resp:13,sn_env:21,sn_resp:2,reu:1,leads:1},
+    {f:'6/1/2026',cx_env:200,cx_ac:77,li_env:66,li_resp:17,sn_env:1,sn_resp:0,reu:0,leads:0},
+  ]},
+  {n:'Ramiro',s:[
+    {f:'3/16/2026',cx_env:0,cx_ac:0,li_env:10,li_resp:4,sn_env:1,sn_resp:0,reu:0,leads:0},
+    {f:'3/23/2026',cx_env:66,cx_ac:0,li_env:19,li_resp:0,sn_env:0,sn_resp:0,reu:1,leads:0},
+    {f:'3/30/2026',cx_env:80,cx_ac:0,li_env:0,li_resp:0,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'4/6/2026',cx_env:118,cx_ac:56,li_env:31,li_resp:0,sn_env:0,sn_resp:0,reu:0,leads:1},
+    {f:'4/13/2026',cx_env:105,cx_ac:35,li_env:11,li_resp:2,sn_env:5,sn_resp:0,reu:1,leads:0},
+    {f:'4/20/2026',cx_env:0,cx_ac:21,li_env:36,li_resp:7,sn_env:31,sn_resp:0,reu:0,leads:1},
+    {f:'4/27/2026',cx_env:50,cx_ac:18,li_env:14,li_resp:0,sn_env:43,sn_resp:0,reu:1,leads:0},
+    {f:'5/4/2026',cx_env:200,cx_ac:68,li_env:60,li_resp:0,sn_env:2,sn_resp:0,reu:0,leads:0},
+    {f:'5/11/2026',cx_env:200,cx_ac:67,li_env:62,li_resp:0,sn_env:0,sn_resp:0,reu:1,leads:1},
+    {f:'5/18/2026',cx_env:100,cx_ac:35,li_env:27,li_resp:2,sn_env:0,sn_resp:0,reu:0,leads:0},
+    {f:'5/25/2026',cx_env:95,cx_ac:30,li_env:100,li_resp:24,sn_env:6,sn_resp:1,reu:0,leads:0},
+    {f:'6/1/2026',cx_env:115,cx_ac:25,li_env:101,li_resp:23,sn_env:3,sn_resp:0,reu:1,leads:0},
+  ]},
+];
+
+const allISO=[...new Set(RAW.flatMap(v=>v.s.map(s=>toISO(s.f))))].sort();
+document.getElementById('dFrom').value=allISO[0];
+document.getElementById('dTo').value=allISO[allISO.length-1];
+document.getElementById('dFrom').min=allISO[0];
+document.getElementById('dFrom').max=allISO[allISO.length-1];
+document.getElementById('dTo').min=allISO[0];
+document.getElementById('dTo').max=allISO[allISO.length-1];
+
+function resetDates(){
+  document.getElementById('dFrom').value=allISO[0];
+  document.getElementById('dTo').value=allISO[allISO.length-1];
+  render();
+}
+
+function getFiltered(){
+  const sv=document.getElementById('selV').value;
+  const df=new Date(document.getElementById('dFrom').value+'T00:00:00');
+  const dt2=new Date(document.getElementById('dTo').value+'T00:00:00');
+  const vSel=sv==='all'?RAW:[RAW[parseInt(sv)]];
+  return vSel.map(v=>({...v,s:v.s.filter(s=>{const d=parseDate(s.f);return d>=df&&d<=dt2})}));
+}
+
+function sumK(arr,k){return arr.reduce((a,b)=>a+(b[k]||0),0)}
+function totV(v){const t={};KEYS.forEach(k=>t[k]=sumK(v.s,k));return t}
+
+let pC,fC,lC,rC;
+let lineMetric='leads';
+
+function render(){
+  const filtered=getFiltered();
+  const tots=filtered.map(v=>totV(v));
+  const agg=KEYS.reduce((o,k)=>{o[k]=tots.reduce((a,t)=>a+t[k],0);return o},{});
+
+  const df=document.getElementById('dFrom').value;
+  const dt2=document.getElementById('dTo').value;
+  const weeksFiltered=filtered.reduce((a,v)=>a+v.s.length,0);
+  document.getElementById('rangeInfo').textContent=`${df} → ${dt2}`;
+
+  document.getElementById('cards').innerHTML=[
+    {l:'Cx enviadas',v:agg.cx_env,s:''},
+    {l:'Cx aceptadas',v:agg.cx_ac,s:`${pct(agg.cx_ac,agg.cx_env)}% tasa`},
+    {l:'Msg LI env',v:agg.li_env,s:''},
+    {l:'Msg LI resp',v:agg.li_resp,s:`${pct(agg.li_resp,agg.li_env)}% tasa`},
+    {l:'InMail env',v:agg.sn_env,s:''},
+    {l:'InMail resp',v:agg.sn_resp,s:`${pct(agg.sn_resp,agg.sn_env)}% tasa`},
+    {l:'Reuniones',v:agg.reu,s:`${pct(agg.reu,agg.cx_ac)}% de acept`},
+    {l:'Leads',v:agg.leads,s:`${pct(agg.leads,agg.reu||1)}% de reu`},
+  ].map(c=>`<div class="mc"><div class="mc-l">${c.l}</div><div class="mc-v">${c.v.toLocaleString()}</div>${c.s?`<div class="mc-s">${c.s}</div>`:''}</div>`).join('');
+
+  const mk=document.getElementById('selM').value;
+  document.getElementById('pieMetricLabel').textContent=ML2[mk]||mk;
+  const sv=document.getElementById('selV').value;
+  const names=filtered.map(v=>v.n);
+  const colsUsed=filtered.map(v=>COLS[RAW.findIndex(r=>r.n===v.n)]);
+  const pData=tots.map(t=>t[mk]);
+  const totalPie=pData.reduce((a,b)=>a+b,0)||1;
+
+  document.getElementById('pieLeg').innerHTML=names.map((l,i)=>`<span><span class="ld" style="background:${colsUsed[i]}"></span>${l}: ${pData[i]} (${Math.round(pData[i]/totalPie*100)}%)</span>`).join('');
+
+  if(pC)pC.destroy();
+  pC=new Chart(document.getElementById('pie'),{
+    type:'pie',
+    data:{labels:names,datasets:[{data:pData,backgroundColor:colsUsed,borderColor:'#fff',borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw} (${Math.round(c.raw/totalPie*100)}%)`}}}}
+  });
+
+  const fLabels=['Cx env','Cx acept','LI env','LI resp','InMail env','InMail resp','Reuniones','Leads'];
+  const fData=KEYS.map(k=>agg[k]);
+  const fColors=['#3266ad','#185fa5','#1d9e75','#0f6e56','#ba7517','#854f0b','#993556','#534ab7'];
+  if(fC)fC.destroy();
+  fC=new Chart(document.getElementById('funnel'),{
+    type:'bar',
+    data:{labels:fLabels,datasets:[{data:fData,backgroundColor:fColors,borderWidth:0,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'rgba(128,128,128,0.08)'},ticks:{font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:10}}}}}
+  });
+
+  renderLine(filtered);
+  window._filtered=filtered;
+  renderRanking();
+  renderRates(filtered,tots);
+}
+
+function renderLine(filtered){
+  const df=new Date(document.getElementById('dFrom').value+'T00:00:00');
+  const dt2=new Date(document.getElementById('dTo').value+'T00:00:00');
+  const allF=allISO.filter(iso=>{const d=new Date(iso+'T00:00:00');return d>=df&&d<=dt2});
+  const labels=allF.map(iso=>{const[y,m,d]=iso.split('-');return`${m}/${d}`});
+
+  document.getElementById('lineTabs').innerHTML=KEYS.map(k=>`<button class="tab${lineMetric===k?' active':''}" onclick="lineMetric='${k}';renderLine(window._filtered||[])">${ML[k]}</button>`).join('');
+
+  const sv=document.getElementById('selV').value;
+  let datasets;
+  if(sv==='all'){
+    datasets=[{
+      label:'Equipo',
+      data:allF.map(iso=>filtered.reduce((acc,v)=>{const s=v.s.find(x=>toISO(x.f)===iso);return acc+(s?s[lineMetric]:0)},0)),
+      borderColor:'#3266ad',backgroundColor:'rgba(50,102,173,0.07)',tension:0.3,fill:true,pointRadius:2,borderWidth:2
+    }];
+  } else {
+    const v=filtered[0];
+    if(!v||v.s.length===0){if(lC)lC.destroy();return}
+    datasets=[{
+      label:v.n,
+      data:allF.map(iso=>{const s=v.s.find(x=>toISO(x.f)===iso);return s?s[lineMetric]:null}),
+      borderColor:COLS[RAW.findIndex(r=>r.n===v.n)],
+      backgroundColor:'rgba(50,102,173,0.07)',tension:0.3,fill:true,pointRadius:2,borderWidth:2,
+      spanGaps:false
+    }];
+  }
+
+  if(lC)lC.destroy();
+  lC=new Chart(document.getElementById('line'),{
+    type:'line',
+    data:{labels,datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{font:{size:10},maxRotation:45,autoSkip:true,maxTicksLimit:18},grid:{color:'rgba(128,128,128,0.06)'}},
+        y:{ticks:{font:{size:10}},grid:{color:'rgba(128,128,128,0.08)'}}
+      }}
+  });
+}
+
+function renderRanking(){
+  const filtered=window._filtered||getFiltered();
+  const tots=filtered.map(v=>totV(v));
+  const rk=document.getElementById('selRk').value;
+  const items=filtered.map((v,i)=>({name:v.n,val:tots[i][rk],col:COLS[RAW.findIndex(r=>r.n===v.n)]})).sort((a,b)=>b.val-a.val);
+  const max=items[0]?.val||1;
+  const total=items.reduce((a,x)=>a+x.val,0)||1;
+  document.getElementById('ranking').innerHTML=items.map((it,i)=>
+    `<div class="rk"><span class="rk-num">${i+1}</span><span class="rk-name">${it.name}</span>
+    <div class="rk-bw"><div class="rk-b" style="width:${Math.round(it.val/max*100)}%;background:${it.col}"></div></div>
+    <span class="rk-v">${it.val}</span><span class="rk-p">${Math.round(it.val/total*100)}%</span></div>`
+  ).join('');
+}
+
+function renderRates(filtered,tots){
+  const rateLabels=['Acept cx%','Resp LI%','Resp IM%','Cx→Reu%','Reu→Lead%'];
+  const datasets=filtered.map((v,i)=>{
+    const t=tots[i];
+    const col=COLS[RAW.findIndex(r=>r.n===v.n)];
+    return{label:v.n,data:[pct(t.cx_ac,t.cx_env),pct(t.li_resp,t.li_env),pct(t.sn_resp,t.sn_env),pct(t.reu,t.cx_ac),pct(t.leads,t.reu||1)],backgroundColor:col+'99',borderColor:col,borderWidth:1,borderRadius:3};
+  });
+  if(rC)rC.destroy();
+  rC=new Chart(document.getElementById('rates'),{
+    type:'bar',
+    data:{labels:rateLabels,datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw}%`}}},
+      scales:{x:{ticks:{font:{size:9}},grid:{display:false}},y:{ticks:{font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(128,128,128,0.08)'},max:100}}}
+  });
+}
+
+function exportCSV(){
+  const filtered=getFiltered();
+  const rows=['Vendedor,Fecha,Cx enviadas,Cx aceptadas,% Acept Cx,Msg LI env,Msg LI resp,% Resp LI,InMail env,InMail resp,% Resp InMail,Reuniones,Leads'];
+  filtered.forEach(v=>{
+    v.s.forEach(s=>{
+      rows.push([v.n,s.f,s.cx_env,s.cx_ac,pct(s.cx_ac,s.cx_env)+'%',s.li_env,s.li_resp,pct(s.li_resp,s.li_env)+'%',s.sn_env,s.sn_resp,pct(s.sn_resp,s.sn_env)+'%',s.reu,s.leads].join(','));
+    });
+  });
+  const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='leadgen.csv';
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+window._filtered=getFiltered();
+render();
+</script>
